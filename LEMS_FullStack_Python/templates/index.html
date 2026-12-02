@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEMS v1.0 — College Lab Asset Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- Left Navigation Sidebar (Exact match to Prototype Screenshot) -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">&#129514;</div>
+      <div>
+        <div class="brand-title">LEMS <span class="version-pill">v1.0</span></div>
+        <div class="brand-sub">College Lab Asset Portal</div>
+      </div>
+    </div>
+
+    <div class="user-profile-card">
+      <div class="user-avatar" id="sidebarAvatar">SS</div>
+      <div>
+        <div class="user-name" id="sidebarUserName">Sreejita Singha Roy</div>
+        <span class="role-badge" id="sidebarUserRole">ADMIN</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="nav-left">&#9684; Role Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="catalog" onclick="switchTab('catalog')">
+        <span class="nav-left">&#128269; Equipment Catalog</span>
+      </button>
+      <button class="nav-item" data-tab="inventory" onclick="switchTab('inventory')">
+        <span class="nav-left">&#128230; Inventory Management</span>
+      </button>
+      <button class="nav-item" data-tab="transactions" onclick="switchTab('transactions')">
+        <span class="nav-left">&#8644; Issue, Return &amp; Fines</span>
+        <span class="nav-badge badge-indigo" id="navPendingBadge">2</span>
+      </button>
+      <button class="nav-item" data-tab="maintenance" onclick="switchTab('maintenance')">
+        <span class="nav-left">&#128295; Maintenance &amp; Calibra...</span>
+        <span class="nav-badge badge-amber" id="navMaintBadge">2</span>
+      </button>
+      <button class="nav-item" data-tab="procurement" onclick="switchTab('procurement')">
+        <span class="nav-left">&#128666; Procurement &amp; Orders</span>
+      </button>
+      <button class="nav-item" data-tab="users" onclick="switchTab('users')">
+        <span class="nav-left">&#128101; User &amp; Role Control</span>
+      </button>
+      <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+        <span class="nav-left">&#128202; Usage &amp; Audit Reports</span>
+      </button>
+      <button class="nav-item" data-tab="auth" onclick="switchTab('auth')">
+        <span class="nav-left">&#128274; Login &amp; Registration</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div>
+        <div class="page-title-row">
+          <h1 class="page-title" id="topPageTitle">Role Dashboard</h1>
+          <span class="overview-pill" id="topPageBadge">Overview</span>
+        </div>
+        <p class="page-subtitle" id="topPageSubtitle">KPI telemetry, alerts &amp; quick lab actions</p>
+      </div>
+
+      <div class="topbar-controls">
+        <button class="btn-quick-scan" onclick="openQuickScanModal()">
+          &#9638; Quick Scan
+        </button>
+        <div class="role-switcher-box">
+          <span>Role:</span>
+          <select id="roleSelect" onchange="handleRoleSwitch(this.value)">
+            <option value="ADMIN">Administrator (Admin)</option>
+            <option value="LAB_ASSISTANT">Lab Assistant (Technician)</option>
+            <option value="FACULTY">Lecturer / Faculty</option>
+            <option value="STUDENT">Student Researcher</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. ROLE DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero-banner">
+        <div>
+          <div class="dept-meta">
+            <span class="dept-pill" id="heroDept">COMPUTER SCIENCE &amp; ENGG.</span>
+            <span class="date-text" id="heroDate">Dec 02, 2026</span>
+          </div>
+          <h2 class="hero-heading">Welcome back, <span id="heroUserName">Sreejita Singha Roy</span></h2>
+          <p class="hero-desc">
+            Monitor real-time lab asset inventory, approve borrow requests, and manage calibration schedules.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-primary-indigo" onclick="switchTab('catalog')">
+            &#128269; Browse &amp; Reserve Gear
+          </button>
+          <button class="btn-primary-teal" onclick="switchTab('transactions')">
+            &#128203; Review Requests (<span id="heroPendingCount">2</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">TOTAL<br/>ASSETS</span>
+            <span class="kpi-icon icon-slate">&#128230;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value val-dark" id="kpiTotalAssets">50</span>
+            <span class="kpi-unit">units</span>
+          </div>
+          <div class="kpi-foot"><span id="kpiActiveModels">7</span> active instrument models</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">AVAILABLE<br/>UNITS</span>
+            <span class="kpi-icon icon-green">&#10004;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value val-green" id="kpiAvailUnits">37</span>
+            <span class="kpi-unit">ready</span>
+          </div>
+          <div class="kpi-foot"><span id="kpiAvailPct">74</span>% fleet availability</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">ACTIVE<br/>LOANS</span>
+            <span class="kpi-icon icon-teal">&#8644;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value val-teal" id="kpiActiveLoans">2</span>
+          </div>
+          <div class="kpi-foot"><span id="kpiOverdueLoans">1</span> overdue return(s)</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">PENDING<br/>REQUESTS</span>
+            <span class="kpi-icon icon-indigo">&#8987;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value val-indigo" id="kpiPendingReqs">2</span>
+          </div>
+          <div class="kpi-foot">Awaiting technician sign-off</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">REPAIR /<br/>CAL DUE</span>
+            <span class="kpi-icon icon-amber">&#9888;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value val-amber" id="kpiRepairCal">4</span>
+          </div>
+          <div class="kpi-foot">Preventive &amp; fault alerts</div>
+        </div>
+      </div>
+
+      <!-- Bottom Split Panels -->
+      <div class="split-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">&#128276; Automated Compliance &amp; Overdue Alerts</div>
+            <span class="panel-tag">SRS Sec 2.3</span>
+          </div>
+          <div id="dashboardAlertsList"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">&#128200; Recent Laboratory Audit Trail</div>
+            <span class="panel-tag">Live Log</span>
+          </div>
+          <div id="dashboardAuditList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EQUIPMENT CATALOG & RESERVATION (SRS 3.2.4) -->
+    <section id="view-catalog" class="view-section">
+      <div class="panel-card">
+        <div class="toolbar">
+          <input type="text" id="catSearch" class="input-control" style="flex:1; min-width:220px;" placeholder="Search by equipment name, asset code (e.g., LAB-OSC-001), or lab room..." oninput="loadEquipment()" />
+          <select id="catCategory" class="select-control" onchange="loadEquipment()">
+            <option value="ALL">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Optics & Biology">Optics &amp; Biology</option>
+            <option value="Chemistry & Bio">Chemistry &amp; Bio</option>
+            <option value="Computing & AI">Computing &amp; AI</option>
+          </select>
+          <select id="catStatus" class="select-control" onchange="loadEquipment()">
+            <option value="ALL">All Statuses</option>
+            <option value="GOOD">Operational (GOOD)</option>
+            <option value="UNDER_REPAIR">Under Repair</option>
+            <option value="DAMAGED">Damaged</option>
+          </select>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Asset Code</th>
+                <th>Instrument Name</th>
+                <th>Category</th>
+                <th>Lab Location</th>
+                <th>Availability</th>
+                <th>Condition</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INVENTORY MANAGEMENT (SRS 3.2.1) -->
+    <section id="view-inventory" class="view-section">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="panel-header">
+          <div class="panel-title">&#10133; Register New Laboratory Equipment (D2: equipment)</div>
+          <span class="panel-tag">SRS Sec 3.2.1</span>
+        </div>
+        <form onsubmit="handleAddEquipment(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Unique Asset Code *</label>
+              <input type="text" id="eqCode" class="input-control" placeholder="LAB-OSC-008" required />
+            </div>
+            <div class="form-group">
+              <label>Instrument Name *</label>
+              <input type="text" id="eqName" class="input-control" placeholder="Digital Storage Oscilloscope" required />
+            </div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="eqCategory" class="select-control">
+                <option value="Electronics">Electronics</option>
+                <option value="Optics & Biology">Optics &amp; Biology</option>
+                <option value="Chemistry & Bio">Chemistry &amp; Bio</option>
+                <option value="Computing & AI">Computing &amp; AI</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Laboratory Room *</label>
+              <input type="text" id="eqLab" class="input-control" placeholder="Embedded Lab (Room 302)" required />
+            </div>
+            <div class="form-group">
+              <label>Total Quantity *</label>
+              <input type="number" id="eqQty" class="input-control" min="1" value="2" required />
+            </div>
+            <div class="form-group">
+              <label>Next Calibration Due *</label>
+              <input type="date" id="eqCalDue" class="input-control" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-indigo">Save Asset to Master Inventory</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#128230; Master Equipment Inventory</div>
+          <span class="panel-tag">SQLite Persistent Store</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Asset Code</th>
+                <th>Name</th>
+                <th>Lab Room</th>
+                <th>Available / Total</th>
+                <th>Condition</th>
+                <th>Next Calibration</th>
+                <th>Inventory Controls</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ISSUE, RETURN & FINES (SRS 3.2.2 / Level-2 DFD 3.1-3.4) -->
+    <section id="view-transactions" class="view-section">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#8644; Equipment Borrow Requests, Issues &amp; Returns</div>
+          <span class="panel-tag">Fine Rate: Rs. 50/day overdue</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Loan ID</th>
+                <th>Borrower</th>
+                <th>Instrument</th>
+                <th>Qty</th>
+                <th>Issue / Due Date</th>
+                <th>Status</th>
+                <th>Fine (INR)</th>
+                <th>Workflow Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MAINTENANCE & CALIBRATION (SRS 3.2.3) -->
+    <section id="view-maintenance" class="view-section">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#128295; Preventive Maintenance &amp; Calibration Schedule</div>
+          <span class="panel-tag">SRS Sec 3.2.3</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Asset Code</th>
+                <th>Instrument</th>
+                <th>Status</th>
+                <th>Fault / Service Notes</th>
+                <th>Last Serviced</th>
+                <th>Next Calibration Due</th>
+                <th>Technician Actions</th>
+              </tr>
+            </thead>
+            <tbody id="maintenanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROCUREMENT & ORDERS (DFD Process 5.0 / D4) -->
+    <section id="view-procurement" class="view-section">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="panel-header">
+          <div class="panel-title">&#128666; Raise Supplier Purchase Order (D4: purchases)</div>
+          <span class="panel-tag">DFD Process 5.0</span>
+        </div>
+        <form onsubmit="handleCreatePO(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Equipment Model *</label>
+              <select id="poEquipmentId" class="select-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Supplier Name *</label>
+              <input type="text" id="poSupplier" class="input-control" placeholder="Keysight Technologies India" required />
+            </div>
+            <div class="form-group">
+              <label>Units Ordered *</label>
+              <input type="number" id="poQty" class="input-control" min="1" value="2" required />
+            </div>
+            <div class="form-group">
+              <label>Unit Cost (INR) *</label>
+              <input type="number" id="poCost" class="input-control" min="1" step="0.01" placeholder="45000" required />
+            </div>
+            <div class="form-group">
+              <label>Invoice / Reference No.</label>
+              <input type="text" id="poInvoice" class="input-control" placeholder="PO-TMSL-2026-09" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-indigo">Submit Purchase Order</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#128203; Institutional Procurement Ledger</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PO ID</th>
+                <th>Equipment</th>
+                <th>Supplier</th>
+                <th>Qty</th>
+                <th>Total Cost (INR)</th>
+                <th>Invoice / Order Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="procurementTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. USER & ROLE CONTROL (RBAC / TC-UM-01 to 05) -->
+    <section id="view-users" class="view-section">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#128101; User Accounts &amp; Role-Based Access Control (D1: users)</div>
+          <span class="panel-tag">RBAC Policy Enforced</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Institutional Email</th>
+                <th>Department</th>
+                <th>Assigned Role</th>
+                <th>Status</th>
+                <th>Admin Controls</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. USAGE & AUDIT REPORTS (SRS 3.2.5 / 4.3) -->
+    <section id="view-reports" class="view-section">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="panel-header">
+          <div class="panel-title">&#128202; Laboratory Audit &amp; Compliance Reports</div>
+          <span class="panel-tag">SRS Sec 3.2.5 &amp; 4.3</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+          Export live relational database records for departmental audits, equipment utilization reviews, and calibration tracking.
+        </p>
+        <div class="hero-actions">
+          <a href="/api/reports/export.csv?type=inventory" class="btn-primary-indigo" style="text-decoration:none;">
+            &#11015; Export Inventory &amp; Calibration CSV
+          </a>
+          <a href="/api/reports/export.csv?type=transactions" class="btn-primary-teal" style="text-decoration:none;">
+            &#11015; Export Issue, Return &amp; Fines CSV
+          </a>
+          <button class="btn-quick-scan" onclick="window.print()">&#128424; Print Audit Summary</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">&#128220; Complete System Audit Trail</div>
+        </div>
+        <div id="fullAuditLogList"></div>
+      </div>
+    </section>
+
+    <!-- 9. LOGIN & REGISTRATION (SRS 4.1 / TC-LG-01 to 07) -->
+    <section id="view-auth" class="view-section">
+      <div class="split-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">&#128274; Institutional Sign In</div>
+            <span class="panel-tag">PBKDF2-SHA256</span>
+          </div>
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Institutional Email</label>
+              <input type="email" id="loginEmail" class="input-control" placeholder="sreejita.admin@tmsl.edu.in" required />
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label>Password</label>
+              <input type="password" id="loginPassword" class="input-control" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-primary-indigo">Authenticate Session</button>
+          </form>
+          <div style="margin-top:16px; padding:12px; background:#f8fafc; border-radius:8px; font-size:12px; color:var(--text-secondary);">
+            <strong>Demo Credentials:</strong><br/>
+            Admin: <code>sreejita.admin@tmsl.edu.in</code> / <code>admin123</code><br/>
+            Technician: <code>arnab.tech@tmsl.edu.in</code> / <code>tech123</code><br/>
+            Student: <code>rohan.student@tmsl.edu.in</code> / <code>student123</code>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">&#128221; Register New Lab User</div>
+            <span class="panel-tag">SRS Sec 3.4</span>
+          </div>
+          <form onsubmit="handleRegister(event)">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Full Name</label>
+              <input type="text" id="regName" class="input-control" placeholder="Enter full name" required />
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Institutional Email</label>
+              <input type="email" id="regEmail" class="input-control" placeholder="name@tmsl.edu.in" required />
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Department</label>
+              <input type="text" id="regDept" class="input-control" value="Computer Science & Engg." required />
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Role</label>
+              <select id="regRole" class="select-control">
+                <option value="STUDENT">Student</option>
+                <option value="FACULTY">Faculty / Lecturer</option>
+                <option value="LAB_ASSISTANT">Lab Assistant</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label>Password</label>
+              <input type="password" id="regPassword" class="input-control" placeholder="Create password" required />
+            </div>
+            <button type="submit" class="btn-primary-teal">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reserve Equipment Modal -->
+  <div class="modal-backdrop" id="reserveModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">Reserve Laboratory Instrument</h3>
+      <p id="reserveEqLabel" style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;"></p>
+      <input type="hidden" id="reserveEqId" />
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Quantity Needed</label>
+        <input type="number" id="reserveQty" class="input-control" min="1" value="1" />
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Expected Return Date</label>
+        <input type="date" id="reserveDueDate" class="input-control" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-sm" onclick="closeModal('reserveModal')">Cancel</button>
+        <button class="btn-primary-indigo" onclick="submitReservation()">Confirm Borrow Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Return & Condition Inspection Modal -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">Process Equipment Return &amp; Inspection</h3>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:14px;">
+        Mandatory condition check upon return (SRS Sec 2.4). Overdue fine is automatically computed at Rs. 50/day.
+      </p>
+      <input type="hidden" id="returnTxId" />
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Return Condition Note (Mandatory) *</label>
+        <input type="text" id="returnCondNote" class="input-control" placeholder="e.g., Inspected probes and display; working normally" />
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label><input type="checkbox" id="returnIsDamaged" /> Flag instrument as DAMAGED (routes to maintenance)</label>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Additional Damage Penalty (INR)</label>
+        <input type="number" id="returnDamageFine" class="input-control" min="0" value="0" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-sm" onclick="closeModal('returnModal')">Cancel</button>
+        <button class="btn-primary-teal" onclick="submitReturn()">Complete Return Sign-Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Barcode/Asset Scan Modal -->
+  <div class="modal-backdrop" id="quickScanModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">&#9638; Quick Asset Barcode / QR Lookup</h3>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+        Scan or enter an asset code (e.g., <code>LAB-OSC-001</code>) to check live availability.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="quickScanInput" class="input-control" style="flex:1;" placeholder="LAB-OSC-001" />
+        <button class="btn-primary-indigo" onclick="runQuickScan()">Lookup</button>
+      </div>
+      <div id="quickScanResult" style="font-size:13px; margin-bottom:14px;"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeModal('quickScanModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
